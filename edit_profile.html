@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Update Information{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">MY PROFILE</div><h1>Update personal information</h1></div></div>
+<div class="card">
+  <form method="post">
+    <div class="form-grid">
+      <label>Student name<input value="{{ s.name }}" readonly></label>
+      <label>Student ID<input value="{{ s.student_id }}" readonly></label>
+      <label>Department / Course<input value="{{ s.dept_code }} · {{ s.course_name }}" readonly></label>
+      <div class="section-title">Contact information</div>
+      <label>Email<input type="email" name="email" value="{{ request.form.get('email', s.email or '') }}"></label>
+      <label>Phone number<input name="phone" required pattern="\d{10}" maxlength="10" value="{{ request.form.get('phone', s.phone or '') }}"><span class="hint">10 digits</span></label>
+      <label class="wide">Address<textarea name="address" rows="2">{{ request.form.get('address', s.address or '') }}</textarea></label>
+      <div class="section-title">Guardian</div>
+      <label>Guardian name<input name="guardian_name" value="{{ request.form.get('guardian_name', s.guardian_name or '') }}"></label>
+      <label>Guardian phone<input name="guardian_phone" pattern="\d{10}" maxlength="10" value="{{ request.form.get('guardian_phone', s.guardian_phone or '') }}"></label>
+    </div>
+    <div class="form-actions"><button class="button primary">Save changes</button><a class="button" href="{{ url_for('my_profile') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

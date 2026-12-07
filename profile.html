@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}{{ s.name }} | Profile{% endblock %}
+{% block content %}
+<div class="profile-head">
+  <div class="profile-photo">{{ s.name[0]|upper }}</div>
+  <div>
+    <h1>{{ s.name }}</h1>
+    <p><span class="tag">ID {{ s.student_id }}</span><span class="tag">{{ s.dept_code }}</span><span class="tag">{{ s.course_name }} · {{ s.year }}</span></p>
+    <p>Section {{ s.section or '—' }} · Academic Year {{ s.academic_year }}</p>
+  </div>
+  <div class="spacer"></div>
+  <div class="actions no-print">
+    {% if own %}
+      <a class="button" href="{{ url_for('edit_my_profile') }}">✎ Update my information</a>
+    {% else %}
+      <a class="button" href="{{ url_for('students') }}">← Back</a>
+      {% if session.role == 'admin' %}<a class="button" href="{{ url_for('edit_student', sid=s.id) }}">✎ Edit</a>{% endif %}
+    {% endif %}
+    <button class="button" onclick="window.print()">🖨 Print</button>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card"><h2>Personal details</h2>
+    <dl><dt>Student name</dt><dd>{{ s.name }}</dd><dt>Student ID</dt><dd>{{ s.student_id }}</dd>
+    <dt>Gender</dt><dd>{{ s.gender or '—' }}</dd><dt>Date of birth</dt><dd>{{ s.dob|dmy }}</dd>
+    <dt>Guardian</dt><dd>{{ s.guardian_name or '—' }}</dd></dl></div>
+  <div class="card"><h2>Contact details</h2>
+    <dl><dt>Email</dt><dd>{{ s.email or '—' }}</dd><dt>Phone number</dt><dd>{{ s.phone or '—' }}</dd>
+    <dt>Address</dt><dd>{{ s.address or '—' }}</dd><dt>Guardian phone</dt><dd>{{ s.guardian_phone or '—' }}</dd></dl></div>
+  <div class="card"><h2>Academic details</h2>
+    <dl><dt>Department</dt><dd>{{ s.dept_name }} ({{ s.dept_code }})</dd><dt>Course</dt><dd>{{ s.course_name }}</dd>
+    <dt>Year</dt><dd>{{ s.year }}</dd><dt>Section</dt><dd>{{ s.section or '—' }}</dd>
+    <dt>Academic year</dt><dd>{{ s.academic_year }}</dd></dl></div>
+  <div class="card"><h2>Profile information</h2>
+    <dl><dt>Record created</dt><dd>{{ s.created_at }}</dd><dt>Status</dt><dd><span class="tag green">Active</span></dd></dl>
+    {% if session.role == 'admin' and not own %}
+    <form method="post" action="{{ url_for('reset_student_password', sid=s.id) }}" class="no-print" style="margin-top:18px" onsubmit="return confirm('Reset this student\'s password to the default?')">
+      <button class="button small">Reset login password</button></form>
+    {% endif %}
+    {% if own %}<p class="hint" style="margin-top:16px">Academic details are maintained by the administrator. Contact them if anything is incorrect.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

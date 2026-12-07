@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">{{ 'HOD DASHBOARD' if session.role == 'hod' else ('FACULTY DASHBOARD' if session.role == 'faculty' else 'ADMIN DASHBOARD') }}</div>
+    <h1>Welcome, {{ session.display_name }}</h1>
+    {% if dept_name %}<p class="muted">Monitoring: {{ dept_name }}</p>{% endif %}</div>
+  {% if session.role == 'admin' %}<a class="button primary" href="{{ url_for('add_student') }}">+ Add student</a>{% endif %}
+</div>
+
+<div class="grid g4">
+  <div class="card stat"><span class="num">{{ stats.students }}</span><span class="label">Students</span></div>
+  <div class="card stat"><span class="num">{{ stats.faculty }}</span><span class="label">Faculty</span></div>
+  <div class="card stat"><span class="num">{{ stats.departments }}</span><span class="label">Departments</span></div>
+  <div class="card stat"><span class="num">{{ stats.courses }}</span><span class="label">Courses</span></div>
+</div>
+
+<div class="grid g2" style="margin-top:18px">
+  <div class="card"><h2>Students by department</h2>
+    {% set mx = (by_dept|map(attribute='total')|max) or 1 %}
+    {% for d in by_dept %}<div class="bar-row"><span class="name">{{ d.code }}</span><div class="bar"><i style="width:{{ (d.total/mx*100)|round }}%"></i></div><span class="val">{{ d.total }}</span></div>{% endfor %}
+  </div>
+  <div class="card"><h2>Students by year</h2>
+    {% if by_year %}{% set my = (by_year|map(attribute='total')|max) or 1 %}
+    {% for y in by_year %}<div class="bar-row"><span class="name">{{ y.year }}</span><div class="bar"><i style="width:{{ (y.total/my*100)|round }}%"></i></div><span class="val">{{ y.total }}</span></div>{% endfor %}
+    {% else %}<div class="empty">No students yet.</div>{% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px"><h2>Recently added students</h2>
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>Name</th><th>Department</th><th>Course</th><th>Year</th><th></th></tr>
+    {% for s in recent %}<tr><td><b>{{ s.student_id }}</b></td><td>{{ s.name }}</td><td>{{ s.dept_code }}</td><td>{{ s.course_name }}</td><td>{{ s.year }}</td>
+      <td><a class="button small" href="{{ url_for('student_detail', sid=s.id) }}">View</a></td></tr>
+    {% else %}<tr><td colspan="6" class="empty">No students yet.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

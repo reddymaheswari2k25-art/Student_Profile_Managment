@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}{{ 'Not found' if not_found else 'Access denied' }}{% endblock %}
+{% block content %}
+<div class="denied card">
+  {% if not_found %}
+  <div class="big">404</div><h1>Record not found</h1><p class="muted">The page or record you asked for does not exist.</p>
+  {% else %}
+  <div class="big">403</div><h1>Access denied</h1><p class="muted">Your role does not have permission to open this page.</p>
+  {% endif %}
+  <p><a class="button primary" href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}">Go back</a></p>
+</div>
+{% endblock %}

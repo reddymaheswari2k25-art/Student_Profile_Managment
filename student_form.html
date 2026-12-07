@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if editing else 'Add' }} Student{% endblock %}
+{% block content %}
+{% macro val(k) %}{{ s[k] if s and s[k] is not none else '' }}{% endmacro %}
+<div class="page-heading"><div><div class="eyebrow">STUDENT MANAGEMENT</div><h1>{{ 'Edit student details' if editing else 'Add new student' }}</h1></div></div>
+<div class="card">
+<form method="post">
+  <div class="form-grid">
+    <div class="section-title">Personal information</div>
+    <label>Student ID *<input name="student_id" required value="{{ val('student_id') }}" {{ 'readonly' if editing }}>{% if not editing %}<span class="hint">Must be unique. Also used as the login username.</span>{% endif %}</label>
+    <label>Student name *<input name="name" required value="{{ val('name') }}"></label>
+    <label>Gender *<select name="gender" required><option value="">Select</option>{% for g in genders %}<option {{ 'selected' if s and s['gender'] == g }}>{{ g }}</option>{% endfor %}</select></label>
+    <label>Date of birth *<input type="date" name="dob" required value="{{ val('dob') }}"></label>
+    <label>Guardian name<input name="guardian_name" value="{{ val('guardian_name') }}"></label>
+    <label>Guardian phone<input name="guardian_phone" pattern="\d{10}" maxlength="10" value="{{ val('guardian_phone') }}"></label>
+
+    <div class="section-title">Contact details</div>
+    <label>Email<input type="email" name="email" value="{{ val('email') }}"></label>
+    <label>Phone number *<input name="phone" required pattern="\d{10}" maxlength="10" value="{{ val('phone') }}"><span class="hint">10 digits</span></label>
+    <label class="wide">Address<textarea name="address" rows="2">{{ val('address') }}</textarea></label>
+
+    <div class="section-title">Academic information</div>
+    <label>Department *<select name="department_id" id="dept" required><option value="">Select</option>{% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if s and s['department_id']|string == d.id|string }}>{{ d.code }} – {{ d.name }}</option>{% endfor %}</select></label>
+    <label>Course *<select name="course_id" id="course" required><option value="">Select</option>{% for c in courses %}<option value="{{ c.id }}" data-dept="{{ c.department_id }}" {{ 'selected' if s and s['course_id']|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></label>
+    <label>Year *<select name="year" required>{% for y in years %}<option {{ 'selected' if s and s['year'] == y }}>{{ y }}</option>{% endfor %}</select></label>
+    <label>Section<select name="section">{% for x in sections %}<option {{ 'selected' if s and s['section'] == x }}>{{ x }}</option>{% endfor %}</select></label>
+    <label>Academic year *<input name="academic_year" required pattern="\d{4}-\d{4}" placeholder="2026-2027" value="{{ val('academic_year') }}"></label>
+  </div>
+  <div class="form-actions"><button class="button primary">{{ 'Save changes' if editing else 'Save student profile' }}</button><a class="button" href="{{ url_for('students') }}">Cancel</a></div>
+</form></div>
+<script>
+// Show only the courses that belong to the chosen department
+const dept = document.getElementById('dept'), course = document.getElementById('course');
+function filterCourses(){
+  [...course.options].forEach(o => { if(!o.value) return; const ok = o.dataset.dept === dept.value; o.hidden = !ok; o.disabled = !ok; });
+  if (course.selectedOptions[0] && course.selectedOptions[0].disabled) course.value = '';
+}
+dept.addEventListener('change', filterCourses); filterCourses();
+</script>
+{% endblock %}

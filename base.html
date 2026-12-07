@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Student Profile Management{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% if not session.get('user_id') %}auth-body{% endif %}">
+{% set role = session.get('role') %}
+{% set ep = request.endpoint or '' %}
+{% if session.get('user_id') %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">🎓</span><span>Student<b>Profile</b></span></a>
+  <nav>
+    {% if role == 'student' %}
+      <a class="{{ 'active' if ep in ('my_profile',) }}" href="{{ url_for('my_profile') }}">My Profile</a>
+      <a class="{{ 'active' if ep == 'edit_my_profile' }}" href="{{ url_for('edit_my_profile') }}">Update Information</a>
+    {% else %}
+      <a class="{{ 'active' if ep == 'dashboard' }}" href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a class="{{ 'active' if ep in ('students','student_detail','add_student','edit_student') }}" href="{{ url_for('students') }}">Students</a>
+      {% if role == 'admin' %}
+        <a class="{{ 'active' if ep.startswith('faculty') or ep.endswith('_faculty') }}" href="{{ url_for('faculty_list') }}">Faculty</a>
+        <a class="{{ 'active' if ep == 'academics' }}" href="{{ url_for('academics') }}">Courses &amp; Departments</a>
+      {% endif %}
+      {% if role in ('admin','hod') %}
+        <a class="{{ 'active' if ep == 'reports' }}" href="{{ url_for('reports') }}">Reports</a>
+      {% endif %}
+    {% endif %}
+    <a class="{{ 'active' if ep == 'change_password' }}" href="{{ url_for('change_password') }}">Change Password</a>
+  </nav>
+  <div class="user-area">
+    <span class="avatar">{{ (session.get('display_name') or 'U')[0]|upper }}</span>
+    <span>{{ session.get('display_name') }}</span>
+    <span class="role-pill">{{ 'HOD' if role == 'hod' else role }}</span>
+    <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+  </div>
+</header>
+{% endif %}
+<main class="{% if not session.get('user_id') %}auth-main{% else %}page{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-list" {% if not session.get('user_id') %}style="position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9;min-width:340px"{% endif %}>
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>🎓 Student Profile Management System · Flask + SQLite</footer>
+</body></html>

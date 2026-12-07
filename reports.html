@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">REPORT GENERATION</div><h1>Student information report</h1>
+  <p class="muted">Generated {{ generated }} · {{ rows|length }} student(s)</p></div>
+  <div class="actions no-print">
+    <a class="button" href="{{ url_for('export_report', **args) }}">⬇ Export CSV</a>
+    <button class="button primary" onclick="window.print()">🖨 Print report</button></div></div>
+<form class="filters no-print" method="get">
+  {% if session.role == 'admin' %}<select name="dept"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if args.get('dept') == d.id|string }}>{{ d.code }}</option>{% endfor %}</select>{% endif %}
+  <select name="year"><option value="">All years</option>{% for y in years %}<option {{ 'selected' if args.get('year') == y }}>{{ y }}</option>{% endfor %}</select>
+  <input name="academic_year" placeholder="Academic year e.g. 2026-2027" value="{{ args.get('academic_year','') }}">
+  <button class="button primary">Generate</button><a class="button" href="{{ url_for('reports') }}">Reset</a>
+</form>
+<div class="grid g2">
+  <div class="card"><h2>Summary</h2><table><tr><th>Dept</th><th>Course</th><th>Year</th><th>Students</th></tr>
+    {% for r in summary %}<tr><td>{{ r.dept }}</td><td>{{ r.course }}</td><td>{{ r.year }}</td><td><b>{{ r.total }}</b></td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No data.</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>Gender distribution</h2>
+    {% set mx = (gender.values()|max) if gender else 1 %}
+    {% for g, n in gender.items() %}<div class="bar-row"><span class="name">{{ g }}</span><div class="bar"><i style="width:{{ (n/mx*100)|round }}%"></i></div><span class="val">{{ n }}</span></div>
+    {% else %}<div class="empty">No data.</div>{% endfor %}</div>
+</div>
+<div class="card" style="margin-top:18px"><h2>Student list</h2><div class="table-wrap"><table>
+  <tr><th>ID</th><th>Name</th><th>Gender</th><th>DOB</th><th>Dept</th><th>Course</th><th>Year</th><th>Sec</th><th>Academic Yr</th><th>Phone</th></tr>
+  {% for s in rows %}<tr><td><b>{{ s.student_id }}</b></td><td>{{ s.name }}</td><td>{{ s.gender }}</td><td>{{ s.dob|dmy }}</td><td>{{ s.dept_code }}</td><td>{{ s.course_name }}</td><td>{{ s.year }}</td><td>{{ s.section }}</td><td>{{ s.academic_year }}</td><td>{{ s.phone }}</td></tr>
+  {% else %}<tr><td colspan="10" class="empty">No students match these filters.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

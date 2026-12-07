@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Sign in | Student Profile Management{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-copy">
+    <div class="eyebrow">STUDENT PROFILE MANAGEMENT SYSTEM</div>
+    <h1>One place for every<br><em>student profile.</em></h1>
+    <p>Digital records for students, faculty, HODs and administrators — no more registers and scattered spreadsheets.</p>
+    <div class="trust-row"><span>✓ Role-based access</span><span>✓ No duplicate records</span><span>✓ Instant reports</span></div>
+  </div>
+  <div class="login-card">
+    <p class="eyebrow">WELCOME BACK</p>
+    <h2>Sign in</h2>
+    <p class="muted">Students log in with their Student ID.</p>
+    <form method="post" class="form-stack">
+      <label>Username / Student ID<input name="username" required autocomplete="username" placeholder="e.g. 101"></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password" placeholder="Enter password"></label>
+      <button class="button primary full" type="submit">Sign in →</button>
+    </form>
+    <div class="demo-login"><b>Demo accounts</b><br>
+      Admin: <code>admin</code> / <code>admin123</code><br>
+      Faculty: <code>faculty1</code> / <code>faculty123</code><br>
+      HOD: <code>hod1</code> / <code>hod123</code><br>
+      Student: <code>101</code> / <code>student123</code></div>
+  </div>
+</section>
+{% endblock %}

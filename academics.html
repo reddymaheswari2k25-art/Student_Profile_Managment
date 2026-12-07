@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Courses & Departments{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ACADEMIC STRUCTURE</div><h1>Courses &amp; departments</h1></div></div>
+<div class="grid g2">
+  <div class="card"><h2>Departments</h2>
+    <form method="post" action="{{ url_for('add_department') }}" class="filters">
+      <input name="code" placeholder="Code (e.g. IT)" style="min-width:110px;max-width:130px" required>
+      <input name="name" placeholder="Department name" required style="flex:1">
+      <button class="button primary">Add</button></form>
+    <div class="table-wrap"><table><tr><th>Code</th><th>Name</th><th>Courses</th><th>Students</th><th></th></tr>
+    {% for d in depts %}<tr><td><b>{{ d.code }}</b></td><td>{{ d.name }}</td><td>{{ d.courses }}</td><td>{{ d.students }}</td>
+      <td><form method="post" action="{{ url_for('delete_department', did=d.id) }}" onsubmit="return confirm('Delete department {{ d.code }}?')"><button class="button small danger">Delete</button></form></td></tr>
+    {% endfor %}</table></div></div>
+  <div class="card"><h2>Courses</h2>
+    <form method="post" action="{{ url_for('add_course') }}" class="filters">
+      <input name="name" placeholder="Course (e.g. B.Tech)" required style="flex:1">
+      <select name="department_id" required><option value="">Department</option>{% for d in depts %}<option value="{{ d.id }}">{{ d.code }}</option>{% endfor %}</select>
+      <input name="duration_years" type="number" min="1" max="6" value="4" title="Duration (years)" style="min-width:70px;max-width:80px">
+      <button class="button primary">Add</button></form>
+    <div class="table-wrap"><table><tr><th>Course</th><th>Dept</th><th>Years</th><th>Students</th><th></th></tr>
+    {% for c in courses %}<tr><td><b>{{ c.name }}</b></td><td>{{ c.dept_code }}</td><td>{{ c.duration_years }}</td><td>{{ c.students }}</td>
+      <td><form method="post" action="{{ url_for('delete_course', cid=c.id) }}" onsubmit="return confirm('Delete this course?')"><button class="button small danger">Delete</button></form></td></tr>
+    {% endfor %}</table></div></div>
+</div>
+{% endblock %}
